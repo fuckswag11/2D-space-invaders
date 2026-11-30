@@ -5,6 +5,11 @@
 static Texture2D create_texture_from_map(int width, int height, const char **pixels, Color main_color, Color outline_color) {
     Color *data = (Color *)malloc(width * height * sizeof(Color));
 
+    if (!data) {
+        TraceLog(LOG_ERROR, "Cannot allocate sprite pixels (%d x %d)", width, height);
+        return (Texture2D){0};
+    }
+
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
             char c = pixels[y][x];
@@ -24,14 +29,17 @@ static Texture2D create_texture_from_map(int width, int height, const char **pix
     };
     
     Texture2D tex = LoadTextureFromImage(img);
-    
+    free(data);
+    if (!IsTextureValid(tex)) {
+        TraceLog(LOG_ERROR, "Cannot load sprite texture (%d x %d)", width, height);
+        return (Texture2D){0};
+    }
     SetTextureFilter(tex, TEXTURE_FILTER_POINT);
-
-    free(data); 
     return tex;
 }
 
-void sprites_load(GameSprites *sprites) {
+bool sprites_load(GameSprites *sprites) {
+    *sprites = (GameSprites){0};
     const char *player_map[] = {
         "......#......",
         ".....###.....",
@@ -92,6 +100,12 @@ void sprites_load(GameSprites *sprites) {
     };
     sprites->bullet = create_texture_from_map(3, 4, bullet_map, RED, ORANGE);
 
+    if (!sprites->player.id || !sprites->enemy_squid.id || !sprites->enemy_crab.id ||
+        !sprites->enemy_octopus.id || !sprites->bullet.id) {
+        sprites_unload(sprites);
+        return false;
+    }
+
     for (int i = 0; i < MAX_STARS; i++) {
         sprites->stars[i].position.x = (float)GetRandomValue(0, 800);
         sprites->stars[i].position.y = (float)GetRandomValue(0, 450);
@@ -99,14 +113,15 @@ void sprites_load(GameSprites *sprites) {
         sprites->stars[i].brightness = (float)GetRandomValue(0, 100) / 100.0f;
         sprites->stars[i].speed = (float)GetRandomValue(10, 50) / 100.0f;
     }
+    return true;
 }
 
 void sprites_unload(GameSprites *sprites) {
-    UnloadTexture(sprites->player);
-    UnloadTexture(sprites->enemy_squid);
-    UnloadTexture(sprites->enemy_crab);
-    UnloadTexture(sprites->enemy_octopus);
-    UnloadTexture(sprites->bullet);
+    if (sprites->player.id) UnloadTexture(sprites->player);
+    if (sprites->enemy_squid.id) UnloadTexture(sprites->enemy_squid);
+    if (sprites->enemy_crab.id) UnloadTexture(sprites->enemy_crab);
+    if (sprites->enemy_octopus.id) UnloadTexture(sprites->enemy_octopus);
+    if (sprites->bullet.id) UnloadTexture(sprites->bullet);
 }
 
 void sprites_update_stars(GameSprites *sprites, float dt) {
@@ -122,7 +137,7 @@ void sprites_update_stars(GameSprites *sprites, float dt) {
     }
 }
 
-void sprites_draw_stars(const GameSprites *sprites, int screen_width, int screen_height) {
+void sprites_draw_stars(const GameSprites *sprites) {
     for (int i = 0; i < MAX_STARS; i++) {
         const Star *s = &sprites->stars[i];
         

@@ -20,7 +20,7 @@ typedef struct {
 } BulletPool;
 
 void bullet_pool_init(BulletPool *pool, Texture2D sprite);
-void bullet_pool_spawn(BulletPool *pool, Vector2 origin);
+bool bullet_pool_spawn(BulletPool *pool, Vector2 origin);
 void bullet_pool_update(BulletPool *pool, float dt);
 void bullet_pool_draw(const BulletPool *pool);
 bool bullet_pool_check_hit(BulletPool *pool, Rectangle target);

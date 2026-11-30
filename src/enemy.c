@@ -1,6 +1,6 @@
 #include "enemy.h"
 
-void enemy_grid_init(EnemyGrid *grid, int level, Texture2D sprite_squid, Texture2D sprite_crab, Texture2D sprite_octopus) {
+void enemy_grid_init(EnemyGrid *grid, int level, int screen_width, Texture2D sprite_squid, Texture2D sprite_crab, Texture2D sprite_octopus) {
     grid->direction = 1;
     grid->movement_state = ENEMY_MOVE_RIGHT;
     grid->speed = ENEMY_SPEED + (level - 1) * 20.0f; 
@@ -9,23 +9,36 @@ void enemy_grid_init(EnemyGrid *grid, int level, Texture2D sprite_squid, Texture
     }
     grid->alive_count = ENEMY_ROWS * ENEMY_COLS;
 
+    const int width = ENEMY_COLS * ENEMY_WIDTH + (ENEMY_COLS - 1) * ENEMY_GAP_X;
+    const float left = (screen_width - width) / 2.0f;
+    const float start_y = ENEMY_TOP_MARGIN + (level - 1) * 10.0f;
+    const EnemyType row_types[ENEMY_ROWS] = {ENEMY_SQUID, ENEMY_CRAB, ENEMY_CRAB, ENEMY_OCTOPUS};
+    const Texture2D sprites[] = {
+        [ENEMY_SQUID] = sprite_squid,
+        [ENEMY_CRAB] = sprite_crab,
+        [ENEMY_OCTOPUS] = sprite_octopus
+    };
+
     for (int row = 0; row < ENEMY_ROWS; row++) {
         for (int col = 0; col < ENEMY_COLS; col++) {
             Enemy *e = &grid->enemies[row][col];
-            e->position.x = (float)(col * (ENEMY_WIDTH  + ENEMY_GAP_X));
-            float start_y = ENEMY_TOP_MARGIN + (level - 1) * 10.0f; 
-            if (start_y > 140.0f) {
-                start_y = 140.0f;
-            }
-            e->position.y = start_y + (float)(row * (ENEMY_HEIGHT + ENEMY_GAP_Y));
+            e->position.x = left + col * (ENEMY_WIDTH + ENEMY_GAP_X);
+            e->position.y = start_y + row * (ENEMY_HEIGHT + ENEMY_GAP_Y);
             e->alive = true;
-            e->type = row;
-
-            if (row == 0) e->sprite = sprite_squid;
-            else if (row == 1 || row == 2) e->sprite = sprite_crab;
-            else e->sprite = sprite_octopus;
+            e->type = row_types[row];
+            e->sprite = sprites[e->type];
         }
     }
+}
+
+int enemy_score_for_type(EnemyType type) {
+    static const int score[] = {[ENEMY_SQUID] = 30, [ENEMY_CRAB] = 20, [ENEMY_OCTOPUS] = 10};
+    return score[type];
+}
+
+int enemy_shot_weight(EnemyType type) {
+    static const int weight[] = {[ENEMY_SQUID] = 3, [ENEMY_CRAB] = 2, [ENEMY_OCTOPUS] = 1};
+    return weight[type];
 }
 
 static void enemy_grid_bounds(const EnemyGrid *grid, float *min_x, float *max_x) {
@@ -50,7 +63,20 @@ void enemy_grid_update(EnemyGrid *grid, float dt, int screen_width) {
     switch (grid->movement_state) {
         case ENEMY_MOVE_RIGHT:
         case ENEMY_MOVE_LEFT: {
-            float dx = grid->speed * grid->direction * dt;
+            const int total = ENEMY_ROWS * ENEMY_COLS;
+            float speed = grid->speed * (1.0f + (total - grid->alive_count) / (float)(total - 1));
+
+            float min_x, max_x;
+            enemy_grid_bounds(grid, &min_x, &max_x);
+            float dx = speed * grid->direction * dt;
+            bool hit_edge = false;
+            if (grid->direction > 0 && max_x + dx >= screen_width) {
+                dx = screen_width - max_x;
+                hit_edge = true;
+            } else if (grid->direction < 0 && min_x + dx <= 0.0f) {
+                dx = -min_x;
+                hit_edge = true;
+            }
             for (int row = 0; row < ENEMY_ROWS; row++) {
                 for (int col = 0; col < ENEMY_COLS; col++) {
                     Enemy *e = &grid->enemies[row][col];
@@ -60,12 +86,7 @@ void enemy_grid_update(EnemyGrid *grid, float dt, int screen_width) {
                     e->position.x += dx;
                 }
             }
-            float min_x, max_x;
-            enemy_grid_bounds(grid, &min_x, &max_x);
-            bool hit_right = (max_x >= screen_width);
-            bool hit_left = (min_x <= 0);
-            if ((grid->direction > 0 && hit_right) ||
-                (grid->direction < 0 && hit_left)) {
+            if (hit_edge) {
                 grid->direction = -grid->direction;
                 grid->movement_state = ENEMY_MOVE_DROP;
             }
@@ -116,7 +137,6 @@ bool enemy_grid_reached_bottom(const EnemyGrid *grid, int y_threshold) {
             const Enemy *e = &grid->enemies[row][col];
             if (!e->alive) continue;
             if (e->position.y + ENEMY_HEIGHT >= y_threshold) return true;
-            return false;
         }
     }
     return false;

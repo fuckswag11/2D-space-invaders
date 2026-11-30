@@ -11,23 +11,18 @@
 #include "shields.h"
 #include "game_events.h"
 
+#define GAME_LEVEL_COUNT 5
+#define GAME_STARTING_LIVES 3
+#define PLAYER_SHOT_INTERVAL 0.20f
+
 typedef enum {
     GAME_STATE_PLAYING,
-    GAME_STATE_WIN,
+    GAME_STATE_LEVEL_CLEARED,
+    GAME_STATE_VICTORY,
     GAME_STATE_PAUSED,
     GAME_STATE_LOSE,
     GAME_STATE_MENU
 } GameState;
-
-static inline int enemy_score_for_type(int type) {
-    switch (type) {
-        case 0:  return 30;
-        case 1:  return 20;
-        case 2:  return 10;
-        default: return 5;
-    }
-}
-
 
 typedef struct {
     Player          player;
@@ -42,6 +37,10 @@ typedef struct {
     GameState       state;
     int             score;
     int             high_score;
+    bool            high_score_dirty;
+    int             lives;
+    float           player_shoot_cooldown;
+    bool            player_shot_requested;
     int             level;
     float           win_timer;
     float           enemy_shoot_timer;
@@ -50,11 +49,10 @@ typedef struct {
     GameEventQueue  events;
 } Game;
 
-void game_reset(Game *game, int screen_width, int screen_height);
-void game_update(Game *game, float dt);
-void game_draw(Game *game, float dt);
-bool game_menu_handle_input(Game *game);
-void game_over_handle_input(Game *game);
+void game_reset(Game *game);
+void game_update(Game *game, float dt, int movement);
 void game_next_level(Game *game);
+void game_emit(Game *game, GameEventType event);
+void game_save_record(Game *game);
 
-#endif // GAME_H
+#endif

@@ -21,10 +21,10 @@ typedef struct {
     Star stars[MAX_STARS];
 } GameSprites;
 
-void sprites_load(GameSprites *sprites);
+bool sprites_load(GameSprites *sprites);
 void sprites_unload(GameSprites *sprites);
 
 void sprites_update_stars(GameSprites *sprites, float dt);
-void sprites_draw_stars(const GameSprites *sprites, int screen_width, int screen_height);
+void sprites_draw_stars(const GameSprites *sprites);
 
-#endif 
+#endif

@@ -21,6 +21,7 @@ typedef struct {
 } Shields;
 
 void shields_init(Shields *shields, int screen_width, int screen_height);
+bool shields_crush(Shields *shields, Rectangle enemy_rect);
 void shields_draw(const Shields *shields);
 bool shields_hit(Shields *shields, Rectangle bullet_rect);
 

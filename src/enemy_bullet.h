@@ -17,7 +17,7 @@ typedef struct {
 } EnemyBulletPool;
 
 void eb_pool_init(EnemyBulletPool *pool);
-void eb_pool_spawn(EnemyBulletPool *pool, Vector2 origin);
+bool eb_pool_spawn(EnemyBulletPool *pool, Vector2 origin);
 void eb_pool_update(EnemyBulletPool *pool, float dt, int screen_height);
 void eb_pool_draw(const EnemyBulletPool *pool);
 bool eb_pool_check_hit_player(EnemyBulletPool *pool, Rectangle player_rect);
