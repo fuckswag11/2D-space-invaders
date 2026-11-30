@@ -58,6 +58,22 @@ bool shields_hit(Shields *shields, Rectangle bullet_rect) {
     return false;
 }
 
+bool shields_crush(Shields *shields, Rectangle enemy_rect) {
+    bool crushed = false;
+    for (int s = 0; s < SHIELD_COUNT; s++) {
+        for (int row = 0; row < SHIELD_ROWS; row++) {
+            for (int col = 0; col < SHIELD_COLS; col++) {
+                ShieldTile *tile = &shields->tiles[s][row][col];
+                if (tile->hp > 0 && CheckCollisionRecs(tile->rect, enemy_rect)) {
+                    tile->hp = 0;
+                    crushed = true;
+                }
+            }
+        }
+    }
+    return crushed;
+}
+
 void shields_draw(const Shields *shields) {
     for (int s = 0; s < SHIELD_COUNT; s++) {
         for (int row = 0; row < SHIELD_ROWS; row++) {

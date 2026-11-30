@@ -19,10 +19,16 @@ typedef enum {
     ENEMY_MOVE_DROP
 } EnemyMoveState;
 
+typedef enum {
+    ENEMY_SQUID,
+    ENEMY_CRAB,
+    ENEMY_OCTOPUS
+} EnemyType;
+
 typedef struct {
     Vector2 position;
     bool    alive;
-    int     type;
+    EnemyType type;
     Texture2D sprite;
 } Enemy;
 
@@ -34,7 +40,9 @@ typedef struct {
     EnemyMoveState movement_state;
 } EnemyGrid;
 
-void enemy_grid_init(EnemyGrid *grid, int level, Texture2D sprite_squid, Texture2D sprite_crab, Texture2D sprite_octopus);
+void enemy_grid_init(EnemyGrid *grid, int level, int screen_width, Texture2D sprite_squid, Texture2D sprite_crab, Texture2D sprite_octopus);
+int enemy_score_for_type(EnemyType type);
+int enemy_shot_weight(EnemyType type);
 void enemy_grid_update(EnemyGrid *grid, float dt, int screen_width);
 void enemy_grid_draw(const EnemyGrid *grid);
 bool enemy_grid_is_empty(const EnemyGrid *grid);

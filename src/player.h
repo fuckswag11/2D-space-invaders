@@ -18,8 +18,9 @@ typedef struct {
     Texture2D sprite;
 } Player;
 
-void player_init(Player *player, int screen_width, int screen_height, Texture2D sprite);
-void player_update(Player *player, float dt, int screen_width);
+void player_init(Player *player, Texture2D sprite);
+void player_place(Player *player, int screen_width, int screen_height);
+void player_update(Player *player, float dt, int screen_width, int movement);
 void player_draw(const Player *player);
 void player_take_damage(Player *player);
 

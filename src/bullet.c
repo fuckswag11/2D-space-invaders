@@ -9,7 +9,7 @@ void bullet_pool_init(BulletPool *pool, Texture2D sprite) {
     }
 }
 
-void bullet_pool_spawn(BulletPool *pool, Vector2 origin) {
+bool bullet_pool_spawn(BulletPool *pool, Vector2 origin) {
     for (int i = 0; i < BULLET_POOL_SIZE; i++) {
         Bullet *b = &pool->bullets[i];
         if (b->alive) continue;
@@ -17,8 +17,9 @@ void bullet_pool_spawn(BulletPool *pool, Vector2 origin) {
         b->position.x = origin.x - BULLET_WIDTH / 2.0f;
         b->position.y = origin.y - BULLET_HEIGHT;
         pool->alive_count++;
-        return;
+        return true;
     }
+    return false;
 }
 
 void bullet_pool_update(BulletPool *pool, float dt) {

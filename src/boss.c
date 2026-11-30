@@ -9,7 +9,7 @@ void boss_init(Boss *boss, int screen_width) {
     boss->shoot_timer = 0.0f;
 }
 
-void boss_update(Boss *boss, float dt, int screen_width, int screen_height) {
+void boss_update(Boss *boss, float dt, int screen_width) {
     if (!boss->alive) return;
 
     boss->angle += 1.5f * dt;

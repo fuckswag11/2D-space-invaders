@@ -4,13 +4,14 @@ void eb_pool_init(EnemyBulletPool *pool) {
     for (int i = 0; i < EB_POOL_SIZE; i++) pool->bullets[i].alive = false;
 }
 
-void eb_pool_spawn(EnemyBulletPool *pool, Vector2 origin) {
+bool eb_pool_spawn(EnemyBulletPool *pool, Vector2 origin) {
     for (int i = 0; i < EB_POOL_SIZE; i++) {
         if (pool->bullets[i].alive) continue;
         pool->bullets[i].alive = true;
         pool->bullets[i].position = (Vector2){ origin.x, origin.y };
-        return;
+        return true;
     }
+    return false;
 }
 
 void eb_pool_update(EnemyBulletPool *pool, float dt, int screen_height) {

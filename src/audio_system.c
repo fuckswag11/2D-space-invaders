@@ -25,17 +25,18 @@ void audio_system_init(AudioSystem *audio) {
     }
 
     for (int i = 0; i < GAME_EVENT_COUNT; i++) {
-        if (!FileExists(SOUND_PATHS[i])) {
-            TraceLog(LOG_WARNING, "Missing sound: %s", SOUND_PATHS[i]);
+        const char *path = TextFormat("%s%s", GetApplicationDirectory(), SOUND_PATHS[i]);
+        if (!FileExists(path)) {
+            TraceLog(LOG_WARNING, "Missing sound: %s", path);
             continue;
         }
-        Sound sound = LoadSound(SOUND_PATHS[i]);
+        Sound sound = LoadSound(path);
         if (IsSoundValid(sound)) {
             audio->sounds[i] = sound;
             audio->loaded[i] = true;
             SetSoundVolume(sound, SOUND_VOLUMES[i]);
         } else {
-            TraceLog(LOG_WARNING, "Cannot load sound: %s", SOUND_PATHS[i]);
+            TraceLog(LOG_WARNING, "Cannot load sound: %s", path);
         }
     }
 }
